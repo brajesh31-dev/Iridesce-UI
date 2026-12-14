@@ -6,6 +6,9 @@
   <img alt="Iridesce UI · Soap-film browser controls by Brajesh Kumar" src="docs/assets/iridesce-light.svg" width="100%" />
 </picture>
 
+[![Live demo](https://img.shields.io/badge/Live%20demo-5666A3?style=flat-square)](https://brajesh31-dev.github.io/Iridesce-UI/gallery/) [![Release v1.0.0](https://img.shields.io/badge/Release%20v1.0.0-34304D?style=flat-square&logo=github)](https://github.com/brajesh31-dev/Iridesce-UI/releases/tag/v1.0.0) [![GitHub Packages](https://img.shields.io/badge/GitHub%20Packages-33445B?style=flat-square&logo=github)](https://github.com/brajesh31-dev/Iridesce-UI/pkgs/npm/iridesce-ui) [![Original code: MIT](https://img.shields.io/badge/Original%20code%3A%20MIT-46554E?style=flat-square)](LICENSE)
+
+
 [Live gallery](https://brajesh31-dev.github.io/Iridesce-UI/gallery/) · [Components](#components) · [Quick start](#quick-start) · [Documentation](docs/README.md) · [Releases](https://github.com/brajesh31-dev/Iridesce-UI/releases)
 
 </div>
