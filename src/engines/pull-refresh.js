@@ -722,14 +722,14 @@ class PullToRefreshBubble {
     if (spd > 0.03) this.audio?.updateGlide(Math.min(0.82, spd));
   }
 
-  endPull() {
+  endPull(commit = true) {
     if (!this.dragging) return;
     this.dragging = false;
     this.audio?.updateGlide(0);
 
     if (this.phase !== 'pulling') return;
 
-    if (this.pull >= 0.78) {
+    if (commit && this.pull >= 0.78) {
       // Trigger refresh: lock open the rectangular soap membrane, swell to full pressure, then Culick-pop!
       this.phase = 'refreshing';
       this.refreshTimer = 0;

@@ -58,10 +58,10 @@ These are the corrections that came up while the set was built.
 
 A control that runs without errors has told you nothing about how it moves.
 
-1. Serve the folder and run `look.mjs` with a script of actions and the moments to photograph:
+1. Serve the folder and run `look.mjs` with a timed list of supported actions and the moments to photograph. Actions are limited to e.setHolding(true) and e.setHolding(false) on the hold button; other controls support passive frame capture.
 
    ```sh
-   node look.mjs http://localhost:8000/starter.html iridesce-bubble-button sheet.png "0.3:e.setHolding(true); 0.8:e.setHolding(false)" "0.6,0.85,0.95,1.1,2,3"
+   node look.mjs http://localhost:8000/starter.html iridesce-hold-button sheet.png "0.3:e.setHolding(true); 0.8:e.setHolding(false)" "0.6,0.85,0.95,1.1,2,3"
    ```
 
    `el` is the element and `e` its engine. It needs `playwright-core` and Chromium.

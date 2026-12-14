@@ -1307,6 +1307,7 @@ class HoldToConfirmBubble {
 
     this.time = 1.0;
     this.holding = false;
+    this.holdStarted = 0;
     this.progress = 0.0;
     this.orbProgress = 0.0;
     this.orbVel = 0.0;
@@ -1385,10 +1386,16 @@ class HoldToConfirmBubble {
     return Math.abs(lx) <= this.pillHalfX + 0.08 && Math.abs(ly - this.pillY) <= this.pillHalfY + 0.08;
   }
 
+  holdTime() {
+    return IridesceUI.clock.manual ? IridesceUI.clock.time : performance.now() / 1000;
+  }
+
   setHolding(down) {
     if (down && !this.holding) {
       if (this.sent) this.reset();
       this.holding = true;
+      this.holdStarted = this.holdTime();
+      this.progress = 0;
       this.pressScaleVel -= 0.7;
       this.wob2Vel += 2.2;
       this.audio?.unlock();
@@ -1759,8 +1766,8 @@ class HoldToConfirmBubble {
     this.time += h;
 
     if (this.holding && !this.sent) {
-      const rate = (1.0 / this.holdDuration) * (1.08 - 0.18 * this.progress);
-      this.progress = Math.min(1.0, this.progress + h * rate);
+      // Confirmation uses elapsed time, not the capped simulation timestep.
+      this.progress = Math.max(0, Math.min(1, (this.holdTime() - this.holdStarted) / this.holdDuration));
       this.audio?.updateTension(this.progress);
 
       // Blow thin-film fluid UPWARD straight out of the button rim into the rising sphere!
@@ -2151,6 +2158,7 @@ class IridesceHoldButton extends IridesceUI.Base {
   overlay() { return `<button class="sr" type="button" part="button"></button>`; }
   attributeChangedCallback() {
     if (this.b) { this.b.textContent = this.label(); this.b.disabled = this.disabled; }
+    if (this.disabled) this.hold(false);
     if (this.engine) { this.engine.labelIdle = this.label(); this.engine.labelSent = this.attr('done-label', 'Sent'); }
   }
   create(mount, o) {
@@ -2181,7 +2189,7 @@ class IridesceHoldButton extends IridesceUI.Base {
       box.setPointerCapture?.(ev.pointerId); this.hold(true);
     });
     const up = () => this.hold(false);
-    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); box.addEventListener('lostpointercapture', up);
     box.addEventListener('pointermove', (ev) => { if (this.engine) { const [x, y] = this.local(ev); box.style.cursor = this.engine.isInsidePillStage(x, y) ? 'pointer' : 'default'; } });
     // Space and Enter hold it like a finger does
     b.addEventListener('keydown', (ev) => { if ((ev.key === ' ' || ev.key === 'Enter') && !ev.repeat) { ev.preventDefault(); this.hold(true); } else if (ev.key === ' ' || ev.key === 'Enter') ev.preventDefault(); });

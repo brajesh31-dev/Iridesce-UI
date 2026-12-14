@@ -14,6 +14,7 @@ class IridesceHoldButton extends IridesceUI.Base {
   overlay() { return `<button class="sr" type="button" part="button"></button>`; }
   attributeChangedCallback() {
     if (this.b) { this.b.textContent = this.label(); this.b.disabled = this.disabled; }
+    if (this.disabled) this.hold(false);
     if (this.engine) { this.engine.labelIdle = this.label(); this.engine.labelSent = this.attr('done-label', 'Sent'); }
   }
   create(mount, o) {
@@ -44,7 +45,7 @@ class IridesceHoldButton extends IridesceUI.Base {
       box.setPointerCapture?.(ev.pointerId); this.hold(true);
     });
     const up = () => this.hold(false);
-    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
+    box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up); box.addEventListener('lostpointercapture', up);
     box.addEventListener('pointermove', (ev) => { if (this.engine) { const [x, y] = this.local(ev); box.style.cursor = this.engine.isInsidePillStage(x, y) ? 'pointer' : 'default'; } });
     // Space and Enter hold it like a finger does
     b.addEventListener('keydown', (ev) => { if ((ev.key === ' ' || ev.key === 'Enter') && !ev.repeat) { ev.preventDefault(); this.hold(true); } else if (ev.key === ' ' || ev.key === 'Enter') ev.preventDefault(); });

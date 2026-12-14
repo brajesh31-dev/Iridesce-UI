@@ -46,7 +46,7 @@ class IridescePullRefresh extends IridesceUI.Base {
       this.engine.beginPull(x);
     });
     box.addEventListener('pointermove', (ev) => { if (ev.pointerId !== id || !this.engine) return; const [x, y] = this.local(ev); this.engine.updatePull(y - y0, x - x0); });
-    const end = (ev) => { if (ev.pointerId !== id) return; id = null; box.style.cursor = 'grab'; this.engine?.endPull(); };
+    const end = (ev) => { if (ev.pointerId !== id) return; id = null; box.style.cursor = 'grab'; this.engine?.endPull(ev.type === 'pointerup'); };
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
   }
 }

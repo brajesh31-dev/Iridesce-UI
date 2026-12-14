@@ -42,7 +42,7 @@ class IridesceNotifications extends IridesceUI.Base {
       const [x, y] = this.local(ev); this.engine.pointerMove(x, y, dt);
       if (!this.engine.dragState) box.style.cursor = this.engine.hitTest(x, y) >= 0 ? 'pointer' : 'default';
     });
-    const up = () => { this.engine?.pointerUp(); box.style.cursor = 'default'; };
+    const up = (ev) => { this.engine?.pointerUp(ev.type === 'pointerup'); box.style.cursor = 'default'; };
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
     box.addEventListener('pointerleave', () => { if (this.engine && !this.engine.dragState) this.engine.setHoveredUid(-1); });
   }

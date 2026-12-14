@@ -1,44 +1,69 @@
-// look.mjs: stop the clock, step an interaction to chosen moments and save the frames side by side.
-//   node look.mjs URL SELECTOR OUT.png "t:js; t:js; ..." "t1,t2,t3,..."
-// Each "t:js" runs js at t seconds, with `el` as the element and `e` as its engine; each time in the list is a frame.
-// Example, the hold button half way and at the pop:
-//   node look.mjs http://localhost:8000/hold-button/ iridesce-hold-button out.png "0:e.setHolding(true)" "0,0.6,1.2,1.8,2.0,2.4"
-// Needs Chromium (CHROME=... if it is somewhere unusual) and playwright-core (npm i playwright-core), and ImageMagick
-// for the sheet. On a machine with a GPU, the --enable-gpu flags keep WebGL from dropping its context on long runs.
+// Capture deterministically stepped frames with documented, typed actions.
+// node look.mjs URL TAG OUT.png "0:e.setHolding(true)" "0,0.5,1"
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
+
+const tags = new Set(['iridesce-slider', 'iridesce-dial', 'iridesce-hold-button', 'iridesce-menu',
+  'iridesce-fab', 'iridesce-notifications', 'iridesce-pull-refresh', 'iridesce-tags']);
+const [url, tag, out, script = '', frames = '0,0.5,1,1.5,2'] = process.argv.slice(2);
+const reject = (message) => { throw new Error(message); };
+if (!url || !tags.has(tag) || !out || !out.endsWith('.png')) reject('Expected a trusted HTTP(S) preview URL, a supported Iridesce tag, and a PNG output.');
+const target = new URL(url);
+if (!['http:', 'https:'].includes(target.protocol) || target.username || target.password) reject('Use an HTTP(S) URL without credentials.');
+const width = Number(process.env.W || 760);
+if (!Number.isInteger(width) || width < 280 || width > 1600) reject('W must be an integer from 280 to 1600.');
+const timestamp = (text) => {
+  const value = Number(text);
+  if (!/^\d+(?:\.\d+)?$/.test(text) || !Number.isFinite(value) || value < 0 || value > 30) reject('Frame and action times must be in [0, 30] seconds.');
+  return value;
+};
+const times = frames.split(',').map((t) => timestamp(t.trim()));
+if (!times.length || times.length > 24 || times.some((t, i) => i && t < times[i - 1])) reject('Request 1–24 ordered frame times.');
+const actions = script.split(';').map((s) => s.trim()).filter(Boolean).map((part) => {
+  const match = /^(\d+(?:\.\d+)?)\s*:\s*e\.setHolding\((true|false)\)$/.exec(part);
+  if (!match || tag !== 'iridesce-hold-button') reject('Unsupported action. Use e.setHolding(true|false) on iridesce-hold-button.');
+  return { t: timestamp(match[1]), holding: match[2] === 'true' };
+}).sort((a, b) => a.t - b.t);
+if (actions.length > 24) reject('Request at most 24 actions.');
+
 const require = createRequire(process.env.PW || import.meta.url);
 const { chromium } = require('playwright-core');
-const [url, sel, out, script = '', when = '0,0.5,1,1.5,2'] = process.argv.slice(2);
-if (!out) { console.log('usage: node look.mjs URL SELECTOR OUT.png "t:js; ..." "t1,t2,..."'); process.exit(1); }
-const acts = script.split(';').map((s) => s.trim()).filter(Boolean).map((s) => { const i = s.indexOf(':'); return { t: +s.slice(0, i), js: s.slice(i + 1) }; });
-const times = when.split(',').map(Number);
-const b = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--ignore-gpu-blocklist', '--enable-gpu'] });
-const page = await b.newPage({ viewport: { width: +(process.env.W || 760), height: 900 }, deviceScaleFactor: 2 });
-const errs = []; page.on('pageerror', (e) => errs.push(String(e)));
-await page.goto(url, { waitUntil: 'load' });
-await page.waitForFunction((s) => document.querySelector(s)?.engine, sel);
-await page.evaluate(() => { IridesceUI.clock.manual = true; });
-const dir = mkdtempSync(join(tmpdir(), 'look-')), files = [];
-const step = (dt) => page.evaluate((n) => { for (let i = 0; i < n; i++) IridesceUI.clock.advance(1 / 60); }, Math.round(dt * 60));
-let now = 0;
-const done = new Set();
-for (const t of times) {
-  for (const a of acts) {
-    if (done.has(a) || a.t > t) continue;
-    await step(a.t - now); now = a.t;
-    await page.evaluate(([s, js]) => { const el = document.querySelector(s), e = el.engine; (0, eval)('(el, e) => { ' + js + ' }')(el, e); }, [sel, a.js]);
-    done.add(a);
+const dir = mkdtempSync(join(tmpdir(), 'iridesce-look-'));
+const errors = [];
+let browser;
+try {
+  browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium', args: ['--ignore-gpu-blocklist', '--enable-gpu'] });
+  const page = await browser.newPage({ viewport: { width, height: 900 }, deviceScaleFactor: 2, serviceWorkers: 'block', acceptDownloads: false });
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto(target.toString(), { waitUntil: 'load' });
+  await page.waitForFunction((name) => Boolean(document.querySelector(name)?.engine), tag);
+  await page.evaluate(() => { window.IridesceUI.clock.manual = true; });
+  const step = (count) => page.evaluate((n) => { for (let i = 0; i < n; i++) window.IridesceUI.clock.advance(1 / 60); }, count);
+  let frame = 0;
+  const moveTo = async (t) => { const next = Math.round(t * 60); await step(next - frame); frame = next; };
+  const files = [];
+  let index = 0;
+  for (const t of times) {
+    while (index < actions.length && actions[index].t <= t) {
+      const action = actions[index++];
+      await moveTo(action.t);
+      await page.evaluate(({ name, holding }) => {
+        const engine = document.querySelector(name)?.engine;
+        if (typeof engine?.setHolding !== 'function') throw new Error('Hold action unavailable.');
+        engine.setHolding(holding);
+      }, { name: tag, holding: action.holding });
+    }
+    await moveTo(t);
+    const file = join(dir, `frame-${files.length}.png`);
+    await page.locator(tag).screenshot({ path: file });
+    files.push(file);
   }
-  await step(t - now); now = t;
-  const f = join(dir, `f${files.length}.png`);
-  await page.locator(sel).screenshot({ path: f });
-  files.push(f);
+  if (errors.length) throw new Error(errors.join(' | '));
+  execFileSync('magick', ['montage', ...files.flatMap((file, i) => ['-label', `${times[i]}s`, file]), '-tile', `${Math.min(files.length, 4)}x`, '-geometry', '+6+6', '-background', '#ffffff', resolve(out)]);
+  console.log(`${out}: ${files.length} frames`);
+} finally {
+  try { await browser?.close(); } finally { rmSync(dir, { recursive: true, force: true }); }
 }
-execFileSync('magick', ['montage', ...files.flatMap((f, i) => ['-label', `${times[i]}s`, f]), '-tile', `${Math.min(files.length, 4)}x`, '-geometry', '+6+6', '-background', '#ffffff', out]);
-rmSync(dir, { recursive: true, force: true });
-console.log(`${out}: ${files.length} frames${errs.length ? '; errors: ' + errs.join(' | ') : ''}`);
-await b.close();

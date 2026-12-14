@@ -24,7 +24,7 @@ await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, devi
 await send('Emulation.setTouchEmulationEnabled', { enabled: true });
 await send('Page.enable'); await send('Page.navigate', { url: URL_ }); await sleep(1800);
 const E = (tag) => `document.querySelector('${tag}')`;
-const touch = (type, x, y) => send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+const touch = (type, x, y) => send('Input.dispatchTouchEvent', { type, touchPoints: (type === 'touchEnd' || type === 'touchCancel') ? [] : [{ x, y }] });
 const tap0 = async (x, y) => { await touch('touchStart', x, y); await sleep(60); await touch('touchEnd', x, y); };
 const key = async (k, code) => { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k, windowsVirtualKeyCode: code, ...(k === 'Enter' ? { text: '\r' } : k === ' ' ? { text: ' ' } : {}) }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k, windowsVirtualKeyCode: code }); };
 const focus = (tag) => ev(`${E(tag)}.focus()`);
@@ -37,6 +37,7 @@ const check = (name, ok, got) => { if (!ok) fails++; console.log(`${ok ? 'ok  ' 
 const pt = async (tag, expr) => JSON.parse(await ev(`(() => { const el = ${E(tag)}; el.scrollIntoView({ block: 'center' }); const e = el.engine, b = el.shadowRoot.querySelector('.box').getBoundingClientRect(); const p = (${expr}); return JSON.stringify([b.left + p[0], b.top + p[1]]); })()`));
 const hold = async (x, y, ms) => { await touch('touchStart', x, y); await sleep(ms); await touch('touchEnd', x, y); };
 const drag = async (x0, y0, x1, y1, steps = 10, gap = 30) => { await touch('touchStart', x0, y0); for (let i = 1; i <= steps; i++) { await touch('touchMove', x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps); await sleep(gap); } await sleep(gap); await touch('touchEnd', x1, y1); };
+const waitFor = async (read, timeout = 16000) => { const end = performance.now() + timeout; do { if (await read()) return true; await sleep(120); } while (performance.now() < end); return false; };
 const val = (tag, prop = 'value') => ev(`${E(tag)}.${prop}`);
 for (let i = 0; i < 100 && !(await ev(`[...document.querySelectorAll('.piece .stage > *')].every((e) => e.engine)`)); i++) await sleep(100);
 await sleep(600);
@@ -55,6 +56,8 @@ check('every control built its WebGL engine', (await ev(`[...document.querySelec
   const [x, y] = await pt('iridesce-hold-button', '[e.pillCenterStagePos().x, e.pillCenterStagePos().y]');
   await sleep(200); await hold(x, y, 500); await sleep(400);
   check('hold: a short hold does not confirm', (await fired('iridesce-hold-button confirm')) === 0 && (await val('iridesce-hold-button', 'sent')) === false);
+  await touch('touchStart', x, y); await sleep(350); await touch('touchCancel', x, y);
+  check('hold: a canceled hold does not confirm', (await fired('iridesce-hold-button confirm')) === 0);
   await hold(x, y, 2600); await sleep(400);
   check('hold: holding to the end confirms', (await fired('iridesce-hold-button confirm')) === 1 && (await val('iridesce-hold-button', 'sent')) === true);
   await ev(`${E('iridesce-hold-button')}.reset()`); await focus('iridesce-hold-button');
@@ -66,11 +69,18 @@ check('every control built its WebGL engine', (await ev(`[...document.querySelec
   const [x, y] = await pt('iridesce-pull-refresh', '[e.feedGrabStagePos().x, e.feedGrabStagePos().y]');
   await sleep(200); await drag(x, y, x, y + 25, 6); await sleep(900);
   check('pull: a short pull does not refresh', (await fired('iridesce-pull-refresh refresh')) === 0);
+  await touch('touchStart', x, y);
+  for (let i = 1; i <= 12; i++) await touch('touchMove', x, y + i * (200 / 12));
+  await touch('touchCancel', x, y + 200);
+  check('pull: a canceled long pull does not refresh', (await fired('iridesce-pull-refresh refresh')) === 0);
   await drag(x, y, x, y + 200, 12); await sleep(300);
   check('pull: a long pull fires refresh', (await fired('iridesce-pull-refresh refresh')) === 1 && (await val('iridesce-pull-refresh', 'refreshing')) === true);
-  await sleep(3200);
+  await waitFor(async () => (await fired('iridesce-pull-refresh refreshed')) === 1);
   check('pull: it pops and the new row is on top', (await fired('iridesce-pull-refresh refreshed')) === 1 && (await ev(`${E('iridesce-pull-refresh')}.items[0].name`)) === 'Noa Park', await ev(`${E('iridesce-pull-refresh')}.items[0].name`));
-  await focus('iridesce-pull-refresh'); await key('Enter', 13); await sleep(300);
+  const idleAgain = await waitFor(() => ev(`${E('iridesce-pull-refresh')}.engine.phase === 'idle'`));
+  check('pull: ready again after the refresh animation', idleAgain);
+  await focus('iridesce-pull-refresh'); await key('Enter', 13);
+  await waitFor(async () => (await fired('iridesce-pull-refresh refresh')) === 2, 2500);
   check('pull: Enter on its button refreshes', (await fired('iridesce-pull-refresh refresh')) === 2);
 }
 { // menu: a tap on the last bubble, then the arrow keys
@@ -84,7 +94,8 @@ check('every control built its WebGL engine', (await ev(`[...document.querySelec
   const [x, y] = await pt('iridesce-fab', '[e.hubStagePos().x, e.hubStagePos().y]');
   await sleep(200); await tap0(x, y); await sleep(1400);
   check('fab: tap opens it', (await val('iridesce-fab', 'open')) === true && (await fired('iridesce-fab toggle')) === 1);
-  const [bx, by] = await pt('iridesce-fab', '[e.budStagePos(1).x, e.budStagePos(1).y]');
+  await waitFor(() => ev(`${E('iridesce-fab')}.engine.buds[1].u >= 0.65`));
+  const [bx, by] = await pt('iridesce-fab', '[e.buds[1].xCss, e.buds[1].yCss]');
   await tap0(bx, by); await sleep(400);
   check('fab: tap a bud fires action', (await fired('iridesce-fab action')) === 1);
   await key('Escape', 27); await sleep(300);
@@ -93,7 +104,10 @@ check('every control built its WebGL engine', (await ev(`[...document.querySelec
 { // notifications: a tap pops one, push adds one
   await sleep(300);
   const [x, y] = await pt('iridesce-notifications', '[e.pillPosByIndex(0).x, e.pillPosByIndex(0).y]');
-  await tap0(x, y); await sleep(1200);
+  await touch('touchStart', x, y); await sleep(150); await touch('touchCancel', x, y);
+  check('notifications: a canceled tap is not a dismissal', (await fired('iridesce-notifications dismiss')) === 0);
+  await tap0(x, y);
+  await waitFor(async () => (await val('iridesce-notifications', 'count')) === 2);
   check('notifications: a tap dismisses one', (await fired('iridesce-notifications dismiss')) === 1 && (await val('iridesce-notifications', 'count')) === 2, await val('iridesce-notifications', 'count'));
   await ev(`${E('iridesce-notifications')}.push({ icon: 'chat', title: 'Test', body: 'Pushed', time: 'now' })`); await sleep(400);
   check('notifications: push adds one', (await val('iridesce-notifications', 'count')) === 3);

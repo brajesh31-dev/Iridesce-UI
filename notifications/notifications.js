@@ -1460,7 +1460,7 @@ class IridesceFoamNotifications {
     p.wobAmp = Math.max(p.wobAmp, Math.min(0.095, Math.abs(dx) / (900 * this.scale)));
   }
 
-  pointerUp() {
+  pointerUp(commit = true) {
     if (!this.dragState) return;
     const ds = this.dragState;
     this.dragState = null;
@@ -1469,7 +1469,7 @@ class IridesceFoamNotifications {
 
     const dx = p.xCss - this.centerX;
     // Click (small movement) OR flick/drag past threshold -> POP!
-    if (!ds.moved || Math.abs(dx) >= 48 * this.scale || Math.abs(ds.vx) >= 240 * this.scale) {
+    if (commit && (!ds.moved || Math.abs(dx) >= 48 * this.scale || Math.abs(ds.vx) >= 240 * this.scale)) {
       this.popByUid(p.uid);
     } else {
       // Elastic snap back into foam equilibrium
@@ -2160,7 +2160,7 @@ class IridesceNotifications extends IridesceUI.Base {
       const [x, y] = this.local(ev); this.engine.pointerMove(x, y, dt);
       if (!this.engine.dragState) box.style.cursor = this.engine.hitTest(x, y) >= 0 ? 'pointer' : 'default';
     });
-    const up = () => { this.engine?.pointerUp(); box.style.cursor = 'default'; };
+    const up = (ev) => { this.engine?.pointerUp(ev.type === 'pointerup'); box.style.cursor = 'default'; };
     box.addEventListener('pointerup', up); box.addEventListener('pointercancel', up);
     box.addEventListener('pointerleave', () => { if (this.engine && !this.engine.dragState) this.engine.setHoveredUid(-1); });
   }
