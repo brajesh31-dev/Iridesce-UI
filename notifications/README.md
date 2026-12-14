@@ -15,7 +15,7 @@ python3 -m http.server 8000     # from the repo folder
 
 ## Use it
 
-`notifications.js` is the whole component: one file of about 82 KB with its shaders and simulation inside it, and no dependencies.
+`notifications.js` is the whole component: one file of about 83 KB with its shaders and simulation inside it, and no dependencies.
 
 ```html
 <script src="notifications.js"></script>

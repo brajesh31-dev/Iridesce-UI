@@ -15,7 +15,7 @@ python3 -m http.server 8000     # from the repo folder
 
 ## Use it
 
-`hold-button.js` is the whole component: one file of about 88 KB with its shaders and simulation inside it, and no dependencies.
+`hold-button.js` is the whole component: one file of about 89 KB with its shaders and simulation inside it, and no dependencies.
 
 ```html
 <script src="hold-button.js"></script>

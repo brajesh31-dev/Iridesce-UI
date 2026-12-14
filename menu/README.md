@@ -15,7 +15,7 @@ python3 -m http.server 8000     # from the repo folder
 
 ## Use it
 
-`menu.js` is the whole component: one file of about 78 KB with its shaders and simulation inside it, and no dependencies.
+`menu.js` is the whole component: one file of about 79 KB with its shaders and simulation inside it, and no dependencies.
 
 ```html
 <script src="menu.js"></script>

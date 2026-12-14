@@ -15,7 +15,7 @@ python3 -m http.server 8000     # from the repo folder
 
 ## Use it
 
-`slider.js` is the whole component: one file of about 95 KB with its shaders and simulation inside it, and no dependencies.
+`slider.js` is the whole component: one file of about 96 KB with its shaders and simulation inside it, and no dependencies.
 
 ```html
 <script src="slider.js"></script>

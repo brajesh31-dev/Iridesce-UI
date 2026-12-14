@@ -203,7 +203,7 @@ sound.addEventListener('click', () => { IridesceUI.sound = !IridesceUI.sound; so
 for (const card of document.querySelectorAll('.piece')) {
   const id = card.dataset.c, said = card.querySelector('.said'), el = card.querySelector('.stage > *');
   const say = (t) => { said.textContent = t; };
-  card.querySelector('[data-copy=cmd]').addEventListener('click', (e) => copy(\`npx shadcn add \${REPO}/\${id}\`, say, 'Install command copied.'));
+  card.querySelector('[data-copy=cmd]').addEventListener('click', (e) => copy(\`npx shadcn@4.24.1 add \${site}/r/\${id}.json\`, say, 'Install command copied.'));
   card.querySelector('[data-copy=prompt]').addEventListener('click', (e) => copy(PROMPTS[id].replaceAll('@@SITE', site), say, 'Prompt copied.'));
   // what each control says under it
   el.addEventListener('change', () => say(el.groups ? el.groups.map((g) => g.join(' + ')).join('  ·  ') : 'Value: ' + el.value));

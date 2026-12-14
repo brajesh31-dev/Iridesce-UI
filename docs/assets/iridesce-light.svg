@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 270" role="img" aria-labelledby="title desc">
+<title id="title">Iridesce UI</title><desc id="desc">Soap-film web controls by Brajesh Kumar</desc>
+<defs><linearGradient id="film" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#97e9ed"/><stop offset=".48" stop-color="#b2a4ff"/><stop offset=".8" stop-color="#f0a8ce"/><stop offset="1" stop-color="#fad499"/></linearGradient></defs>
+<rect x="1" y="1" width="1150" height="268" rx="23" fill="#f7fbff" stroke="#485474" stroke-opacity=".45"/>
+<g fill="url(#film)" stroke="url(#film)" stroke-width="2">
+<circle cx="977" cy="125" r="81" fill-opacity=".2"/><circle cx="899" cy="181" r="44" fill-opacity=".25"/><circle cx="1052" cy="175" r="32" fill-opacity=".28"/><circle cx="896" cy="61" r="19" fill-opacity=".3"/>
+</g><path d="M943 81c13-13 35-20 52-17M883 165c5-8 12-12 21-12" fill="none" stroke="#181b35" stroke-width="3" opacity=".65" stroke-linecap="round"/>
+<g font-family="ui-monospace,Consolas,monospace"><text x="55" y="68" fill="#485474" font-size="18" letter-spacing="1.2">BRAJESH KUMAR / WEB COMPONENTS</text><text x="51" y="147" fill="#181b35" font-size="76" font-weight="700" letter-spacing="-4">Iridesce UI</text><text x="55" y="206" fill="#27636f" font-size="25">Eight controls shaped by soap film.</text></g>
+</svg>

@@ -15,7 +15,7 @@ python3 -m http.server 8000     # from the repo folder
 
 ## Use it
 
-`pull-refresh.js` is the whole component: one file of about 92 KB with its shaders and simulation inside it, and no dependencies.
+`pull-refresh.js` is the whole component: one file of about 93 KB with its shaders and simulation inside it, and no dependencies.
 
 ```html
 <script src="pull-refresh.js"></script>

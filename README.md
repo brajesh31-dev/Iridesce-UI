@@ -1,36 +1,64 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/iridesce-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/iridesce-light.svg" />
+  <img alt="Iridesce UI · Soap-film browser controls by Brajesh Kumar" src="docs/assets/iridesce-light.svg" width="100%" />
+</picture>
+
+[Live gallery](https://brajesh31-dev.github.io/Iridesce-UI/gallery/) · [Components](#components) · [Quick start](#quick-start) · [Documentation](docs/README.md) · [Releases](https://github.com/brajesh31-dev/Iridesce-UI/releases)
+
+</div>
+
 # Iridesce UI
 
-Eight standalone WebGL2 controls by [Brajesh Kumar](https://github.com/brajesh31-dev). Each uses a fluid simulation to draw the colours of a thin soap film.
-
-[Open the gallery](https://brajesh31-dev.github.io/iridesce-ui/gallery/) · [Source](https://github.com/brajesh31-dev/iridesce-ui) · [Design notes](making-of/README.md)
+Eight browser-native controls by [Brajesh Kumar](https://github.com/brajesh31-dev). WebGL2 shaders draw the interference colors of a thin soap film, while a small fluid simulation makes the controls stir, stretch, and pop. The controls are built for a white background. They use Web Audio synthesis rather than bundled recordings.
 
 ![The eight Iridesce UI controls](gallery/title.jpg)
 
-## Use a control
+## Components
 
-Copy the component script into your project and load it as a classic script. Place the control on a white background.
+| Control | Element | Interaction |
+| --- | --- | --- |
+| [Slider](slider/) | `iridesce-slider` | Drag a film-filled track or step with the arrow keys. |
+| [Dial](dial/) | `iridesce-dial` | Swirl the film around a rotary value control. |
+| [Hold to send](hold-button/) | `iridesce-hold-button` | Hold until a bubble pops to confirm. Early release cancels. |
+| [Bubble menu](menu/) | `iridesce-menu` | Pick an option and watch the film move between choices. |
+| [Floating actions](fab/) | `iridesce-fab` | Open a hub that buds into smaller action bubbles. |
+| [Notifications](notifications/) | `iridesce-notifications` | Dismiss a bubble in a stack or push a new notification. |
+| [Pull to refresh](pull-refresh/) | `iridesce-pull-refresh` | Stretch a membrane to refresh a feed. |
+| [Tags](tags/) | `iridesce-tags` | Group or separate bubbles representing tags. |
 
-```html
+## Quick start
+
+Copy a single component script and serve it with your page over HTTP. No runtime framework is needed.
+
+~~~html
 <script src="./slider/slider.js" defer></script>
-<iridesce-slider label="Volume" value="40"></iridesce-slider>
-```
+<iridesce-slider label="Volume" name="volume" value="40"></iridesce-slider>
+~~~
 
-Read the component guides for [slider](slider/README.md), [dial](dial/README.md), [hold button](hold-button/README.md), [menu](menu/README.md), [floating action button](fab/README.md), [notifications](notifications/README.md), [pull to refresh](pull-refresh/README.md) and [tags](tags/README.md).
-
-The controls share a clock and sound engine. Set `window.IridesceUI.sound = false` after loading a script to mute them all.
+For the entire library in a browser entry point, import `./iridesce-ui.js` as a module. In SSR apps, load it on the client only. Use a white rendering surface and keep the number of simultaneously mounted WebGL controls small. See the [installation and distribution guide](docs/INSTALLATION.md) for handling assets and release channels.
 
 ## Develop locally
 
-Use Node.js 22 or newer. Edit `core.js`, `src/` and `tools/spec.mjs`, then regenerate the bundles and documentation.
+Use Node.js 22 or newer. After editing `core.js`, `src/`, or `tools/spec.mjs`, regenerate the bundles and docs.
 
-```sh
+~~~sh
 node tools/build.mjs
 node tools/docs.mjs
-python -m http.server 8000
-```
+npm test
+python3 -m http.server 8000
+~~~
 
-Open [the local gallery](http://localhost:8000/gallery/). In another terminal, run `node tools/test.mjs`. Set the `CHROME` environment variable to your Chrome executable if Chromium is unavailable on PATH.
+Open [the local gallery](http://localhost:8000/gallery/), then run `npm run test:browser` in another terminal with Chromium installed. Set `CHROME` to an alternate executable if needed.
 
-## Publish
+## Documentation
 
-Select GitHub Actions as the Pages source in repository settings. Push the regenerated files to `main` or run the Pages workflow manually. The workflow checks generated files and publishes to [Iridesce UI](https://brajesh31-dev.github.io/iridesce-ui/).
+[Installation and distribution](docs/INSTALLATION.md) · [Architecture](docs/ARCHITECTURE.md) · [Accessibility and compatibility](docs/ACCESSIBILITY.md) · [Release checklist](docs/RELEASE.md) · [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md)
+
+Use the [security policy](SECURITY.md) for suspected vulnerabilities.
+
+## License and asset notices
+
+The [MIT license](LICENSE) applies to Brajesh Kumar’s original code. The gallery preview and generated concept images are included separately; see [asset notices](NOTICE.md).

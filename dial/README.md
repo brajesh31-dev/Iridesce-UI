@@ -15,7 +15,7 @@ python3 -m http.server 8000     # from the repo folder
 
 ## Use it
 
-`dial.js` is the whole component: one file of about 63 KB with its shaders and simulation inside it, and no dependencies.
+`dial.js` is the whole component: one file of about 64 KB with its shaders and simulation inside it, and no dependencies.
 
 ```html
 <script src="dial.js"></script>

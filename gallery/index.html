@@ -8,7 +8,7 @@
 <meta name="description" content="Eight UI controls made of soap film. Each is a single file with no dependencies.">
 <meta property="og:title" content="Iridesce UI">
 <meta property="og:description" content="Eight UI controls made of soap film: real thin-film colour, a fluid simulation stirred by your hand, bubbles that swell, coalesce, bud and pop.">
-<meta property="og:image" content="https://brajesh31-dev.github.io/iridesce-ui/gallery/title.jpg">
+<meta property="og:image" content="https://brajesh31-dev.github.io/Iridesce-UI/gallery/title.jpg">
 <style>
   :root { --ink: #16161A; --mute: #888894; --line: rgba(22, 22, 26, .12); --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif; }
   html { background: #FFFFFF; overflow-x: clip; }
@@ -164,7 +164,7 @@ sound.addEventListener('click', () => { IridesceUI.sound = !IridesceUI.sound; so
 for (const card of document.querySelectorAll('.piece')) {
   const id = card.dataset.c, said = card.querySelector('.said'), el = card.querySelector('.stage > *');
   const say = (t) => { said.textContent = t; };
-  card.querySelector('[data-copy=cmd]').addEventListener('click', (e) => copy(`npx shadcn add ${REPO}/${id}`, say, 'Install command copied.'));
+  card.querySelector('[data-copy=cmd]').addEventListener('click', (e) => copy(`npx shadcn@4.24.1 add ${site}/r/${id}.json`, say, 'Install command copied.'));
   card.querySelector('[data-copy=prompt]').addEventListener('click', (e) => copy(PROMPTS[id].replaceAll('@@SITE', site), say, 'Prompt copied.'));
   // what each control says under it
   el.addEventListener('change', () => say(el.groups ? el.groups.map((g) => g.join(' + ')).join('  ·  ') : 'Value: ' + el.value));

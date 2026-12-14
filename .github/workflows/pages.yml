@@ -20,14 +20,17 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
       - uses: actions/configure-pages@v5
       - name: Verify generated files and stage the site
         run: |
           node tools/build.mjs --check
           node tools/docs.mjs --check
           mkdir _site
-          cp -R index.html gallery dial fab hold-button menu notifications pull-refresh slider tags skills making-of registry.json llms.txt _site/
+          cp -R index.html iridesce-ui.js gallery dial fab hold-button menu notifications pull-refresh slider tags skills making-of registry.json llms.txt docs LICENSE NOTICE.md _site/
+          node tools/registry.mjs _site/r
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

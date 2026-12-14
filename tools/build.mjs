@@ -10,6 +10,7 @@ import { SPEC } from './spec.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => readFileSync(join(root, f), 'utf8').trim();
 const check = process.argv.includes('--check');
+const license = '/*!\n' + read('LICENSE').split('\n').map((line) => line ? ' * ' + line : ' *').join('\n') + '\n */\n';
 
 const src = read('core.js');
 if (!src.includes('// @@sound')) throw new Error('core.js: no @@sound marker');
@@ -28,7 +29,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       'Made of four parts, put together by tools/build.mjs in github.com/brajesh31-dev/iridesce-ui: the shared core (the clock,',
       'the sound and the element base class), the engine (its shaders and its soap-film simulation) and the element.']
       .flatMap((l) => (l ? wrapLines(l) : [''])).map((l) => ('// ' + l).trimEnd()).join('\n');
-    const body = `${head}
+    const body = `${license}${head}
 (() => {
 'use strict';
 // >>> Iridesce UI core (core.js and src/sound.js; edit those, not this)
@@ -45,6 +46,6 @@ ${read(`src/elements/${c.id}.js`)}
 `;
     put(`${c.id}/${c.id}.js`, body);
   }
-  put('skills/iridesce-ui/core.js', core + '\n');
+  put('skills/iridesce-ui/core.js', license + core + '\n');
   if (check && stale) process.exit(1);
 }

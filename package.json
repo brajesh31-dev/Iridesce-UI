@@ -1,0 +1,62 @@
+{
+  "name": "iridesce-ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Eight soap-film Web Components rendered with WebGL2 and fluid simulation.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brajesh31-dev/Iridesce-UI.git"
+  },
+  "homepage": "https://brajesh31-dev.github.io/Iridesce-UI/",
+  "author": "Brajesh Kumar",
+  "keywords": [
+    "web-components",
+    "webgl2",
+    "fluid-simulation",
+    "custom-elements",
+    "iridescent",
+    "browser-ui"
+  ],
+  "sideEffects": true,
+  "exports": {
+    ".": "./iridesce-ui.js",
+    "./registry.json": "./registry.json",
+    "./package.json": "./package.json",
+    "./dial": "./dial/dial.js",
+    "./fab": "./fab/fab.js",
+    "./hold-button": "./hold-button/hold-button.js",
+    "./menu": "./menu/menu.js",
+    "./notifications": "./notifications/notifications.js",
+    "./pull-refresh": "./pull-refresh/pull-refresh.js",
+    "./slider": "./slider/slider.js",
+    "./tags": "./tags/tags.js"
+  },
+  "files": [
+    "dial",
+    "fab",
+    "hold-button",
+    "menu",
+    "notifications",
+    "pull-refresh",
+    "slider",
+    "tags",
+    "core.js",
+    "iridesce-ui.js",
+    "index.html",
+    "gallery",
+    "registry.json",
+    "llms.txt",
+    "docs",
+    "README.md",
+    "NOTICE.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "making-of"
+  ],
+  "scripts": {
+    "test": "node tools/build.mjs --check && node tools/docs.mjs --check",
+    "test:browser": "node tools/test.mjs"
+  },
+  "license": "SEE LICENSE IN NOTICE.md"
+}

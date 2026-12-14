@@ -15,7 +15,7 @@ python3 -m http.server 8000     # from the repo folder
 
 ## Use it
 
-`tags.js` is the whole component: one file of about 84 KB with its shaders and simulation inside it, and no dependencies.
+`tags.js` is the whole component: one file of about 85 KB with its shaders and simulation inside it, and no dependencies.
 
 ```html
 <script src="tags.js"></script>

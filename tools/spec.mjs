@@ -2,7 +2,7 @@
 // registry.json and llms.txt, and tools/build.mjs takes each file's header from it, so they cannot drift apart.
 // Edit here, then run `node tools/build.mjs && node tools/docs.mjs`.
 export const REPO = 'brajesh31-dev/iridesce-ui';
-export const SITE = 'https://brajesh31-dev.github.io/iridesce-ui';
+export const SITE = 'https://brajesh31-dev.github.io/Iridesce-UI';
 export const AUTHOR = 'Brajesh Kumar <https://github.com/brajesh31-dev>';
 
 // Limits every component shares; each README ends with its own, then these.
