@@ -7,6 +7,7 @@ import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 const URL_ = process.argv[2] || 'http://localhost:8000/gallery/';
+const scaleFactor = process.env.IRIDESCE_TEST_DPR === '1' ? 1 : 2;
 const PORT = await new Promise((res) => { const s = createServer(); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); }); });
 const PROFILE = mkdtempSync(join(tmpdir(), 'iridesce-'));
 const chrome = spawn(process.env.CHROME || 'chromium', ['--headless=new', `--remote-debugging-port=${PORT}`, `--user-data-dir=${PROFILE}`, '--no-first-run', '--hide-scrollbars', '--ignore-gpu-blocklist', '--enable-gpu', 'about:blank'], { stdio: 'ignore' });
@@ -20,7 +21,7 @@ ws.addEventListener('message', (e) => { const m = JSON.parse(e.data); if (m.id &
 const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, (m) => (m.error ? rej(new Error(`${method}: ${m.error.message}`)) : res(m.result))); ws.send(JSON.stringify({ id: i, method, params })); });
 const ev = async (expr) => { const r = await send('Runtime.evaluate', { expression: expr, returnByValue: true }); if (r.exceptionDetails) logs.push('EVAL ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text)); return r.result.value; };
 await send('Runtime.enable');
-await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: 2, mobile: true });
+await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: scaleFactor, mobile: true });
 await send('Emulation.setTouchEmulationEnabled', { enabled: true });
 await send('Page.enable'); await send('Page.navigate', { url: URL_ }); await sleep(1800);
 const E = (tag) => `document.querySelector('${tag}')`;
@@ -77,7 +78,7 @@ check('every control built its WebGL engine', (await ev(`[...document.querySelec
   check('pull: a long pull fires refresh', (await fired('iridesce-pull-refresh refresh')) === 1 && (await val('iridesce-pull-refresh', 'refreshing')) === true);
   await waitFor(async () => (await fired('iridesce-pull-refresh refreshed')) === 1);
   check('pull: it pops and the new row is on top', (await fired('iridesce-pull-refresh refreshed')) === 1 && (await ev(`${E('iridesce-pull-refresh')}.items[0].name`)) === 'Noa Park', await ev(`${E('iridesce-pull-refresh')}.items[0].name`));
-  const idleAgain = await waitFor(() => ev(`${E('iridesce-pull-refresh')}.engine.phase === 'idle'`));
+  const idleAgain = await waitFor(() => ev(`${E('iridesce-pull-refresh')}.engine.phase === 'idle'`), 40000);
   check('pull: ready again after the refresh animation', idleAgain);
   await focus('iridesce-pull-refresh'); await key('Enter', 13);
   await waitFor(async () => (await fired('iridesce-pull-refresh refresh')) === 2, 2500);

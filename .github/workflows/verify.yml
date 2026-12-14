@@ -48,4 +48,4 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 > "$RUNNER_TEMP/ir-http.log" 2>&1 &
           trap 'kill $!' EXIT
           for attempt in {1..20}; do curl --silent --fail http://127.0.0.1:8000/gallery/ >/dev/null && break; sleep 1; done
-          CHROME="$RUNNER_TEMP/ir-chrome" npm run test:browser -- http://127.0.0.1:8000/gallery/
+          IRIDESCE_TEST_DPR=1 CHROME="$RUNNER_TEMP/ir-chrome" npm run test:browser -- http://127.0.0.1:8000/gallery/

@@ -1343,7 +1343,7 @@ class PullToRefreshBubble {
 
     this.dragOffsetXCss = 0;
     this.pull = 0;
-    this.refreshTimer = 0;
+    this.refreshStarted = 0;
     this.refreshProg = 0;
     this.settleDelay = 0;
 
@@ -1423,6 +1423,10 @@ class PullToRefreshBubble {
     if (spd > 0.03) this.audio?.updateGlide(Math.min(0.82, spd));
   }
 
+  refreshTime() {
+    return IridesceUI.clock.manual ? IridesceUI.clock.time : performance.now() / 1000;
+  }
+
   endPull(commit = true) {
     if (!this.dragging) return;
     this.dragging = false;
@@ -1433,7 +1437,7 @@ class PullToRefreshBubble {
     if (commit && this.pull >= 0.78) {
       // Trigger refresh: lock open the rectangular soap membrane, swell to full pressure, then Culick-pop!
       this.phase = 'refreshing';
-      this.refreshTimer = 0;
+      this.refreshStarted = this.refreshTime();
       this.refreshProg = 0;
       this.targetGapCss = this.refreshBaseGapCss;
       this.dragOffsetXCss = 0;
@@ -1851,8 +1855,9 @@ class PullToRefreshBubble {
         this.phase = 'idle';
       }
     } else if (this.phase === 'refreshing') {
-      this.refreshTimer += h;
-      this.refreshProg = Math.max(0, Math.min(1, this.refreshTimer / this.refreshDuration));
+      // Loading has a real deadline even when the GPU can only draw a few frames.
+      const progress = Math.max(0, (this.refreshTime() - this.refreshStarted) / this.refreshDuration);
+      this.refreshProg = Math.min(this.waiting ? 0.9 : 1, progress);
       this.bubbleAlpha = 1.0;
       this.stretchBow *= Math.exp(-11 * h); // presses 100% flush against the left/right walls!
       this.spinEnergy += (1.0 - this.spinEnergy) * Math.min(1, h * 7.0);
@@ -1871,9 +1876,7 @@ class PullToRefreshBubble {
         this._impulseZ(Math.cos(this.time * 11.5) * 0.46, Math.sin(this.time * 9.5) * 0.16, 0.024 * this.refreshProg, 0.24);
       }
 
-      if (this.waiting && this.refreshTimer >= this.refreshDuration * 0.9) {
-        this.refreshTimer = this.refreshDuration * 0.9;   // hold the film at nearly full until the page is done
-      } else if (this.refreshTimer >= this.refreshDuration) {
+      if (!this.waiting && this.refreshProg >= 1) {
         this._triggerCompletePop();
       }
     } else if (this.phase === 'settling') {
