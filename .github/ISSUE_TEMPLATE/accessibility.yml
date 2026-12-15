@@ -1,0 +1,25 @@
+name: Input, motion, or accessibility issue
+description: Report a specific barrier in a control or the live gallery
+title: "Accessibility: "
+body:
+  - type: input
+    id: scene
+    attributes:
+      label: Component and page
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps and observed barrier
+      description: Include the specific keys or gestures, observed focus/state and expected behavior. Use only fictional values.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and relevant preferences
+      description: Include device, browser version, input method, zoom, and motion or sound preferences when relevant.
+  - type: markdown
+    attributes:
+      value: Use a minimal public example if possible. Do not include private recordings, credentials, or production forms.
