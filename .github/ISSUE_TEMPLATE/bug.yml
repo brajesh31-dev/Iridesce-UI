@@ -1,0 +1,17 @@
+name: Iridesce component issue
+description: Report a control, registry, or browser integration problem
+title: "Bug: "
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component and version or URL
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Steps and expected versus actual outcome
+      description: Include browser, viewport, input method and graphics or motion settings where relevant.
+    validations:
+      required: true
