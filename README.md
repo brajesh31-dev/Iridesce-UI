@@ -19,11 +19,12 @@ Eight browser-native controls by [Brajesh Kumar](https://github.com/brajesh31-de
 
 ![The eight Iridesce UI controls](gallery/title.jpg)
 
-## Contents
+## 🧭 Contents
 
 - [Components](#components)
 - [Quick start](#quick-start)
 - [From gesture to event](#from-gesture-to-event)
+- [No-effects and native fallback guide](docs/ACCESSIBILITY.md#choose-the-version-a-person-can-use)
 - [Develop locally](#develop-locally)
 - [Documentation](#documentation)
 - [License and asset notices](#license-and-asset-notices)
@@ -85,7 +86,7 @@ Open [the local gallery](http://localhost:8000/gallery/), then run `npm run test
 | Understand the original system | [Architecture](docs/ARCHITECTURE.md) · [Interaction design](docs/DESIGN.md) |
 | Verify motion, accessibility and hosting | [Accessibility](docs/ACCESSIBILITY.md) · [Compatibility](docs/COMPATIBILITY.md) · [Testing](docs/TESTING.md) |
 | Maintain and distribute it | [Release checklist](docs/RELEASE.md) · [Contributing](CONTRIBUTING.md) · [Checklist coverage](docs/PROJECT-CHECKLIST.md) |
-| Get help and handle data responsibly | [Privacy](docs/PRIVACY.md) · [Support](SUPPORT.md) |
+| Get help and handle data responsibly | [Privacy](docs/PRIVACY.md) · [Support](SUPPORT.md) · [Code of conduct](CODE_OF_CONDUCT.md) |
 
 Use the [security policy](SECURITY.md) for suspected vulnerabilities.
 
